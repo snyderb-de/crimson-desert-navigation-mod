@@ -1,0 +1,13 @@
+# Submission and license review - November 28, 2026
+
+The [Nexus file submission guidelines](https://help.nexusmods.com/article/28-file-submission-guidelines) were re-checked for this release. They are now dated November 22, 2026 (1.0.9 was reviewed against the November 4 version). They still name three AI categories: AI-Generated Content, AI Media and AI Assisted, and say undisclosed generative AI use may lead to moderation action. This project's code and documentation were mostly AI-generated, so keep **AI-Generated Content** and **AI Media**. AI Assisted does not apply.
+
+The guidelines link [AI Policy Changes 2026](https://help.nexusmods.com/article/180-ai-policy-changes-2026), dated November 5, 2026. New AI rules take full effect on January 2, 2027, after a 60-day grace period that began November 3, 2026. Basic AI disclosure is already enforced. A file uploaded during the grace period must fill out all updated permission and disclosure fields immediately, including the new AI training/tool usage and forks/parallel versions permissions (default "Ask Me"). Authors must update public AI statements when an update adds or significantly changes AI-assisted components. The page also says Nexus may request source code; providing it is optional. The description already states that most of the code and the description were AI-generated, and 1.0.10 was produced the same way, so the statement stays accurate. The permission choices are the author's and are listed in the upload notes.
+
+The [Nexus terms of service](https://help.nexusmods.com/article/18-terms-of-service) are still dated May 12, 2026. Section 22 leaves upload rights and game-license compliance with the uploader. This preparation does not assert Nexus approval or grant new content permissions. Existing published permission settings are preserved.
+
+The 1.0.8 review of the [Pearl Abyss fan content guidelines](https://crimsondesert.pearlabyss.com/en-US/Policy?_policyNo=130) still applies. The exact unofficial-content statement is in the README and the Nexus description, and the content stays non-commercial. No new publisher artwork is added. The earlier gallery captures are copied unchanged and labeled as earlier-version captures.
+
+The ZIP contains only this independent add-on and its documentation. THIRD-PARTY-NOTICES.txt is unchanged from 1.0.9 and was compared again with the ReShade SDK BSD-style license and the Dear ImGui MIT license in the local build dependencies; see `package-verification.json`. ReShade is obtained separately; there is no new runtime dependency.
+
+No upload or public Nexus edit was performed.

@@ -52,6 +52,17 @@ int main(int argc,char **argv){
     m=fixture();m.put(target_address,base+1);check(crimson_nav::read_target(m,base,root).status==S::unavailable,"wrong type");
     m=fixture();m.put(target_address+0xe0,std::numeric_limits<float>::infinity());check(crimson_nav::read_target(m,base,root).status==S::unavailable,"invalid coordinates");
     m=fixture();m.put(root+0x240,std::uint32_t(100000));check(crimson_nav::read_target(m,base,root).status==S::unavailable,"oversized collection");
+    m=fixture();m.put(root+0x244,std::uint32_t(473));m.put(root+0x254,std::uint32_t(473));
+    check(crimson_nav::read_target(m,base,root).status==S::candidate,"large measured collection capacity accepted");
+    for(std::uint32_t rows:{1024u,1025u}){
+        m=fixture();
+        for(unsigned n=0;n<2;++n){auto header=root+0x238+n*16;auto entries=root+0x400000+n*0x100000;auto list=root+0x300000+n*0x1000;
+            m.put(header,entries);m.put(header+8,rows);m.put(header+12,rows);m.zero(entries,32*rows);
+            m.put(entries+8,std::uint64_t(21));m.put(entries+16,list);m.put(entries+24,std::uint32_t(2));m.put(entries+28,std::uint32_t(2));
+            m.put(list,retained);m.put(list+8,target_address);}
+        check(crimson_nav::read_target(m,base,root).status==(rows==1024?S::candidate:S::unavailable),
+            rows==1024?"1024 rows with one destination accepted":"more than 1024 rows rejected");
+    }
     m=fixture();m.bytes.erase(target_address+0xe4);check(crimson_nav::read_target(m,base,root).status==S::unavailable,"unreadable object");
     m=fixture();m.change_address=target_address;check(crimson_nav::read_target(m,base,root).status==S::unavailable,"object changes during capture");
     m=fixture();m.put(retained+0xde,std::uint16_t(3));check(crimson_nav::read_target(m,base,root).status==S::ambiguous,"multiple targets never choose first");

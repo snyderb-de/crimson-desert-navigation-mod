@@ -3,6 +3,7 @@
 #include "destination_session.hpp"
 #include "map_projection.hpp"
 #include "route_session.hpp"
+#include "worldmap_panels.hpp"
 #include <string>
 namespace crimson_nav {
 struct ReaderView {
@@ -10,6 +11,7 @@ struct ReaderView {
     const MinimapLayout *layout=&minimap_layout_legacy;
     MapState state{};TargetState target{};DestinationView navigation{};
     MinimapGeometry geometry{};MapProjection mini_projection{},world_projection{};
+    WorldmapPanels world_panels{};
     std::shared_ptr<const RoadRoute> route;
     std::uintptr_t root{},world_root{};std::uint64_t sampled_at{};
     bool valid=false,world_missing=false;
@@ -22,6 +24,7 @@ class ReaderCore {
     DestinationSession destination;
     std::shared_ptr<const RoadRoute> route;
     std::uintptr_t last_world_root{},last_world_body{},last_world_parent{};
+    WorldmapPanels panels;std::uint64_t panels_attempt{};
     struct WorldIdentity {std::uintptr_t root{},body{},parent{};};
     template<class Memory>WorldIdentity read_world_identity(Memory &m,std::uintptr_t base,const MinimapLayout &layout)const{
         std::uintptr_t vt{},body{},parent{},again{};std::uint8_t flags{};
@@ -59,6 +62,14 @@ public:
         if(identity.root!=last_world_root||identity.body!=last_world_body||identity.parent!=last_world_parent)
             destination.update({}, {},false,false,now);
         last_world_root=identity.root;last_world_body=identity.body;last_world_parent=identity.parent;
+        // Location panels are resolved once per full-map body and re-validated
+        // every frame by the renderer. A failed lookup retries once a second.
+        if(!identity.root)panels={};
+        else if((!panels.valid||panels.body!=identity.body)&&(now<panels_attempt||now-panels_attempt>=1000)){
+            panels_attempt=now;panels=find_worldmap_panels(memory,identity.root,*layout);
+            if(panels.valid&&panels.body!=identity.body)panels={};
+        }
+        view.world_panels=panels;
         if(world.valid&&(world.identity_root!=identity.root||world.identity_body!=identity.body||world.identity_parent!=identity.parent))
             view.world_projection={};
         view.navigation=destination.update(view.target,view.state,

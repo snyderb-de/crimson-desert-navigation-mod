@@ -454,6 +454,15 @@ Prepared Crimson-Navigation-1.0.7.zip from the exact in-game-tested test2 binary
 At the user's request, prepared the repository for a visual GitHub presentation before committing. Added tracked stable copies of the approved 1920x1080 promotional header and representative full-map, minimap pulse, and ReShade-menu captures under docs/images. Rewrote the main README around version 1.0.7 with the header, gameplay gallery, current compatibility explanation, installation, development, limitations, and licensing. The header is explicitly labeled as AI-edited promotional artwork based on an official Pearl Abyss screenshot; gameplay images are explicitly labeled as unchanged user-supplied 1.0.0 captures, not patch 2.03 validation images. Source URLs and exact hashes are recorded in docs/images/README.md.
 
 
+## November 28, 2026 - 1.0.10-test1 passes in game (TODO-007)
+
+- Verified offline: full regression suite, including 19 road format, 16 target-reader, 12 world map panel and 29 destination lifecycle checks, and the native host check.
+- Verified read-only: the native loader reads the untouched version 49 archive (44,576 nodes, 47,282 segments); the live reader resolves the destination and the location panels.
+- Verified in game at 1920x1080 on Steam build 26949954 / executable 1.0.0.3840: routes on both maps; route hidden while a location panel is shown (ReShade.log); three destination removals on the full map cleared the route (ReShade.log).
+- User-reported, not in the log: the route clears when the destination is reached.
+- Untested: other resolutions and Linux/Proton on this update; hover versus selection for panel hiding; Dotted style below 1080p.
+- Deployment: candidate `BBF707AA0E517F282DC06ED23C56F768BB19A3416A69DA26ADEFC0E2976DE82B` installed; 1.0.9 backed up; 979 other `bin64` files unchanged. Release ZIP SHA256 `B34814047344663B3C6ED42F2A5E0284E99F0F3B574B365DA8BBA170420FC380`; ZIP CRC, allowlist, x64 PE, exports, no BCrypt import, notices and BBCode balance pass.
+
 ## November 11, 2026 - 1.0.9-test1 minimum dotted radius (TODO-006)
 
 - Verified offline: 16 route scale checks, including a 0.5 px minimum dot radius for width 1 at 720p and at the smallest 0.5 scale; full regression suite and native host check pass.

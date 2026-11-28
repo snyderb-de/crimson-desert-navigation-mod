@@ -28,7 +28,10 @@ template<class Memory> TargetState read_target(Memory &m,std::uintptr_t base,std
         std::vector<unsigned char> header;
         if(!read(root+layout.collections+16*c,16,header))return {};
         auto count=u32(header,8),capacity=u32(header,12);
-        if(count>capacity||capacity>128)return {};
+        // Only `count` rows are read. Capacity is the allocation size: the
+        // November 2026 patch measured 473 with 49 rows, so it gets a looser
+        // plausibility bound than the row count.
+        if(count>capacity||count>1024||capacity>8192)return {};
         auto rows=u64(header,0);
         if(count&&(rows<0x10000||rows>=0x7fffffff0000ull-count*32))return {};
         for(unsigned i=0;i<count;++i){

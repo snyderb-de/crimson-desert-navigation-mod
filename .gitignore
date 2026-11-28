@@ -44,6 +44,15 @@ outputs/release-1.0.9/package/*
 !outputs/release-1.0.9/package/README.txt
 !outputs/release-1.0.9/package/CHANGELOG.md
 !outputs/release-1.0.9/package/THIRD-PARTY-NOTICES.txt
+!outputs/release-1.0.10/
+outputs/release-1.0.10/*
+!outputs/release-1.0.10/*.md
+!outputs/release-1.0.10/*.txt
+!outputs/release-1.0.10/package/
+outputs/release-1.0.10/package/*
+!outputs/release-1.0.10/package/README.txt
+!outputs/release-1.0.10/package/CHANGELOG.md
+!outputs/release-1.0.10/package/THIRD-PARTY-NOTICES.txt
 !outputs/local-test-1.0.6/
 outputs/local-test-1.0.6/*
 !outputs/local-test-1.0.6/START-HERE.md
@@ -58,6 +67,9 @@ outputs/local-test-1.0.8/*
 !outputs/local-test-1.0.9/
 outputs/local-test-1.0.9/*
 !outputs/local-test-1.0.9/START-HERE.md
+!outputs/local-test-1.0.10/
+outputs/local-test-1.0.10/*
+!outputs/local-test-1.0.10/START-HERE.md
 *.obj
 *.pdb
 *.exe

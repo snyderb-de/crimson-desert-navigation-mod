@@ -1,0 +1,1 @@
+Road routes on the minimap and full map with custom color and width and solid, pulse, dashed or dotted minimap styles. Version 1.0.10 restores compatibility with the November 2026 game update and hides the full-map route while location details are shown.

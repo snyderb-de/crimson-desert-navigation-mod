@@ -299,3 +299,12 @@ The user wants fewer update blockers when a patch does not change map behavior. 
 
 - Released 1.0.9 at the user's request before an in-game run. The only code change from the in-game-tested 1.0.8 binary is the Dotted dot radius minimum, which leaves output at 1920x1080 and above unchanged. All public text states that the change is not yet checked in game.
 - The development build output moved to `outputs/local-test-1.0.9/build/` so that new builds do not overwrite the earlier test folder's binary.
+
+## November 28, 2026 - 1.0.10 decisions
+
+- Road formats: each measured version (46, 47, 49) uses its own record layout. An unmeasured version is accepted only when exactly one known layout passes every structural check, and it is still reported as unverified.
+- Destination icon collection: the capacity bound (8192) is separate from the row-count bound (1024), because the update grew capacity without growing the row count much.
+- Location panels: the full-map route is hidden while a location information panel is shown, as the user asked. Panels are found by exact named path and must revalidate every frame; an unreadable panel never hides the route.
+- Destination lifecycle: no code change. The existing clear logic passed the user's removal and arrival checks on this update.
+- The development build output moved to `outputs/local-test-1.0.10/build/`.
+- Nexus: the new AI permission fields (AI training/tool usage, forks) are the author's choice and are left to the user at upload.

@@ -35,7 +35,7 @@ void save_settings() noexcept {
 }
 void settings_panel(reshade::api::effect_runtime *) {
     std::lock_guard<std::mutex> lock(state_mutex);
-    ImGui::TextUnformatted("Crimson Navigation 1.0.9-test1");
+    ImGui::TextUnformatted("Crimson Navigation 1.0.10-test1");
     ImGui::TextWrapped("Experimental road navigation on both maps. Off-road destinations end at the nearest road point. Conditional road transitions are excluded.");
     ImGui::Checkbox("Start navigation automatically",&settings.auto_start);
     if(ImGui::Button("Start / restart navigation")){startup_pending=false;reader.start();}
@@ -106,6 +106,12 @@ void draw_route(reshade::api::effect_runtime *) {
     const auto base=reinterpret_cast<std::uintptr_t>(GetModuleHandleW(nullptr));
     if(!crimson_nav::read_map(memory,base,d.root,d.state,d.build,*d.layout)){render_status="Map changing this frame; retrying next frame.";return;}
     const bool full=d.state.map_hidden_candidate;
+    if(full){
+        // Hide the route while a map location's information panel is shown.
+        // Unreadable panels never hide the route.
+        const auto panel=crimson_nav::worldmap_panel_open(memory,d.world_panels,*d.layout);
+        if(panel&&*panel){render_status="Route hidden while a map location panel is open.";return;}
+    }
     const auto screen=ImGui::GetIO().DisplaySize;
     // Widths and spacing are 1080p pixels; scale them with the game UI.
     const float px=crimson_nav::route_pixel_scale(screen.x,screen.y),width=settings.width*px,inset=3.f*px;
@@ -185,7 +191,7 @@ void draw_route(reshade::api::effect_runtime *) {
 
 }
 extern "C" __declspec(dllexport) const char *NAME="Crimson Navigation Lab";
-extern "C" __declspec(dllexport) const char *DESCRIPTION="Road navigation 1.0.9-test1. Patch 2.04 road format, minimap layout and full-map projection compatibility; automatic layout detection; route width scales with display resolution; dotted minimap dots keep a 0.5 px minimum radius.";
+extern "C" __declspec(dllexport) const char *DESCRIPTION="Road navigation 1.0.10-test1. Patch 2.05 road format (version 49), larger destination icon list, route hidden while a map location panel is open, minimap layout and full-map projection compatibility; automatic layout detection; route width scales with display resolution; dotted minimap dots keep a 0.5 px minimum radius.";
 extern "C" __declspec(dllexport) bool AddonInit(HMODULE module,HMODULE host) {
     try {
         wchar_t filename[32768]; const DWORD count=GetModuleFileNameW(module,filename,32768);
@@ -200,7 +206,7 @@ extern "C" __declspec(dllexport) bool AddonInit(HMODULE module,HMODULE host) {
     startup_pending=true;
     reshade::register_overlay(nullptr,settings_panel);
     reshade::register_event<reshade::addon_event::reshade_overlay>(draw_route);
-    reshade::log::message(reshade::log::level::info,"Crimson Navigation Lab 1.0.9-test1 loaded: patch 2.04 road format, minimap layout and full-map projection compatibility; automatic layout detection; route width scales with display resolution; dotted minimap dots keep a 0.5 px minimum radius.");
+    reshade::log::message(reshade::log::level::info,"Crimson Navigation Lab 1.0.10-test1 loaded: patch 2.05 road format (version 49), larger destination icon list, route hidden while a map location panel is open, minimap layout and full-map projection compatibility; automatic layout detection; route width scales with display resolution; dotted minimap dots keep a 0.5 px minimum radius.");
     return true;
 }
 extern "C" __declspec(dllexport) void AddonUninit(HMODULE module,HMODULE) {

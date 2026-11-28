@@ -1,12 +1,24 @@
 # Navigation TODOs
 
-Current local build (November 10, 2026): 1.0.8-test3 is installed for game patch 2.04 and prepared as release 1.0.8. The user confirms routes on both maps at 1920x1080 and approved 3840x2160 with resolution-scaled route width; see TODO-005.
+Current local build (November 28, 2026): 1.0.10-test1 is installed for the November 2026 game update (Steam build 26949954 / executable 1.0.0.3840) and prepared as release 1.0.10. The user confirms routes on both maps, route clearing on destination removal and arrival, and route hiding while a map location panel is shown, at 1920x1080; see TODO-007.
+
+Earlier local build (November 10, 2026): 1.0.8-test3 is installed for game patch 2.04 and prepared as release 1.0.8. The user confirms routes on both maps at 1920x1080 and approved 3840x2160 with resolution-scaled route width; see TODO-005.
 
 Earlier local build (September 12, 2026): 1.0.6-test1 is installed with automatic map class detection and no exact executable version/hash lock. Regression/native host checks and detection against the current executable pass; startup, automatic map discovery and routes on both maps are confirmed by the game log and the user's visual check. [Build and deployment](../outputs/local-test-1.0.6/START-HERE.md).
 
 Prior gameplay validation: 1.0.5-test1 introduced the full-map native UI scaling/centering correction. Four live data comparisons passed before deployment; the user now reports the 4096x2160 full-map test looks good after relaunch. [User validation](../outputs/local-test-1.0.5/User-test-results.md). Only our add-on changed; all 979 other files are hash-identical. [Scaling evidence](../outputs/local-test-1.0.5/Resolution-evidence.md), [deployment](../outputs/local-test-1.0.5/deployment-verification.json). Earlier 1.0.4 user validation covers both maps at 1440p and route persistence through vendors, enemies and NPC interactions. Minimap turn lag remains TODO-003.
 
 Release closeout: [1.0.6 upload bundle](../outputs/release-1.0.6/RELEASE-INDEX.md) supersedes the earlier 1.0.5 preparation; startup, automatic map discovery and routes on both maps are confirmed by the game log and the user's visual check. The description treats vendor/NPC fixes as complete for the tested interactions and retains temporary combat/other-interaction route hiding as a known issue with expected automatic recovery while the active destination remains set.
+
+## TODO-007: November 2026 game update compatibility
+
+Status: fixed in 1.0.10-test1 and confirmed in game on November 28, 2026 (Steam build 26949954 / executable 1.0.0.3840, Windows, 1920x1080). Version 1.0.9 showed no route and reported an invalid road count.
+
+Causes, measured read-only: the road archive moved from format version 47 to 49. Version 49 adds one byte to each node record and a four-u32 trailer (edge count, node count, 60, 10425) before the `wagon` text. Counts are 10,424 links, 19,821 edges and 44,576 nodes; the loader builds 47,282 segments. The minimap destination icon collection capacity grew to 473 (49 rows), above the old plausibility bound; the destination row itself is unchanged. The minimap layout still selects the 2.04 profile. Version 1.0.10 selects the road record layout by measured version (46, 47 and 49) and, for an unmeasured version, accepts only the one layout whose every structural check passes. The capacity bound is looser than the row-count bound.
+
+Also added at the user's request: the full-map route is hidden while a location information panel (FactionNodeInfo, KnowledgeInfo, WorldMapQuestInfoTip or WorldMapNpcInfoTip) is shown. The panels are resolved by exact named UI path and revalidated each frame; unreadable panels never hide the route. Confirmed in ReShade.log. Whether hovering a location (rather than selecting it) also hides the route is not separately checked.
+
+Open checks: other resolutions and Linux/Proton on this update. [Build](../outputs/local-test-1.0.10/START-HERE.md).
 
 ## TODO-006: Dotted minimap dots vanish below 1080p at small widths
 
@@ -31,6 +43,8 @@ A workspace-only copy changing that one count from 4 to 3 let the unchanged load
 Installed 1.0.7-test1 then launched without a reader error, acquired the active navigation destination, calculated a route, and displayed it on the minimap. The full-screen map remained blank. Live inspection showed its object identity, visibility and layout were valid, but patch 2.03 moved the paired reference-canvas and cursor/world transform from offsets `+0xA58/+0xA78` to `+0xA68/+0xA88`. Version 1.0.7-test2 finds exactly one structurally valid pair inside a narrow bounded window and rejects missing, ambiguous, unstable, or implausible candidates. The full build and untouched archive probe pass; 10/10 read-only live samples validate both raw full-map and 1920x1080 display projection. The user then confirmed test2 works on the minimap and full-screen map, including full-map pan/zoom, with no ReShade error. [Candidate](../outputs/local-test-1.0.7/START-HERE.md), [investigation](../outputs/Update-2.03.00-compatibility-review.md).
 
 ## TODO-001: Route disappears after an activity, during nearby NPC speech, or on enemy aggro
+
+Update November 28, 2026 (1.0.10-test1, Steam build 26949954 / executable 1.0.0.3840): removal and arrival pass in game. Three removals on the full map cleared the route within about one second each (ReShade.log); the user reports that reaching the destination also clears it (not captured in the log). The original activity/speech/combat trigger is still not reproduced.
 
 Status: vendor/NPC interaction fixes are accepted for this release. The user clarifies that some interactions, including combat, may still temporarily hide the route; it should recover while the active navigation destination remains set. Failures to recover remain reportable. Earlier interaction validation was on 1.0.4 and the same recovery implementation is included in 1.0.5. Remaining activity/removal/replacement/arrival edge cases are not claimed universally verified and do not block this prepared upload.
 
